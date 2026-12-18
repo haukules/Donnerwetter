@@ -4754,7 +4754,8 @@ const QUIZ = [
   ['Welche Wirkung-Erklärung dreht sich im Kreis?',['„…, weil man es sich gut vorstellen kann.“','„…, weil die Wolken so groß wie Riesen werden.“'],0],
   ['Wo fehlt das Komma?',['„Das wirkt ruhig, weil alles still ist.“','„Es geht darum dass der Nebel flieht.“'],1]
 ];
-const CODES = { teacher:'DONNER6D', boss:'STURMRIESE' };
+const CODES = { teacher:'3bb4d8f1', boss:'STURMRIESE' }; /* Lehrkraft-Code nur als Prüfsumme */
+const codeSum = x => { let v = 5381; for (const ch of x) v = (Math.imul(v, 33) ^ ch.charCodeAt(0)) >>> 0; return v.toString(16); };
 
 /* ---------- Spielstand ---------- */
 const KEY = 'donnerwetter-6d-v1';
@@ -6370,7 +6371,7 @@ document.addEventListener('click', e => {
     case 'bSave': return saveDlg();
     case 'copy': $('code').select(); try { navigator.clipboard.writeText($('code').value).then(() => toast('Code kopiert'), () => toast('Bitte markieren und kopieren')); } catch (err) { toast('Bitte markieren und kopieren'); } return;
     case 'impGo': try { const o = JSON.parse(decodeURIComponent(escape(atob($('imp').value.trim())))); if (typeof o.xp !== 'number') throw 0; S = Object.assign(blank(), o); save(); hud(); map(); saveDlg('Spielstand geladen. Willkommen zurück, ' + esc(S.name) + '!'); } catch (err) { toast('Der Code passt nicht'); } return;
-    case 'tGo': { const c = $('tCode').value.trim().toUpperCase(); if (c === CODES.teacher) { S.teacher = true; toast('Lehrkraft-Modus an'); } else if (c === CODES.boss) { S.bossKey = true; toast('Beute entsiegelt!'); } else toast('Falscher Code'); save(); map(); return saveDlg(); }
+    case 'tGo': { const c = $('tCode').value.trim().toUpperCase(); if (codeSum(c) === CODES.teacher) { S.teacher = true; toast('Lehrkraft-Modus an'); } else if (c === CODES.boss) { S.bossKey = true; toast('Beute entsiegelt!'); } else toast('Falscher Code'); save(); map(); return saveDlg(); }
     case 'geT': S.ge = !S.ge; save(); toast(S.ge ? 'Entdecker-Pfad an' : 'Entdecker-Pfad aus'); return saveDlg();
     case 'tOff': S.teacher = false; save(); map(); return saveDlg();
     case 'reset': $('resetRow').innerHTML = '<span>Wirklich alles löschen?</span><button class="btn" id="resetYes">Ja, löschen</button><button class="btn sec" id="resetNo">Nein</button>'; return;
