@@ -4754,7 +4754,7 @@ const QUIZ = [
   ['Welche Wirkung-Erklärung dreht sich im Kreis?',['„…, weil man es sich gut vorstellen kann.“','„…, weil die Wolken so groß wie Riesen werden.“'],0],
   ['Wo fehlt das Komma?',['„Das wirkt ruhig, weil alles still ist.“','„Es geht darum dass der Nebel flieht.“'],1]
 ];
-const CODES = { teacher:'3bb4d8f1', boss:'STURMRIESE' }; /* Lehrkraft-Code nur als Prüfsumme */
+const CODES = { teacher:'73590b8b', boss:'STURMRIESE' }; /* Lehrkraft-Code nur als Prüfsumme */
 const codeSum = x => { let v = 5381; for (const ch of x) v = (Math.imul(v, 33) ^ ch.charCodeAt(0)) >>> 0; return v.toString(16); };
 
 /* ---------- Spielstand ---------- */
@@ -4774,7 +4774,7 @@ const briefed = id => !!(S.codes || {})[id] || !!S.done[id] || Object.keys(S.q).
 /* Level 1–7: Briefing ist ein Schritt vor der Mission. Endgegner und Extra: Briefing beim Betreten */
 const entryBrief = id => id >= 8;
 for (let i = 1; i <= 7; i++) if (briefed(i)) { S.q['L' + i + '-brief'] = true; if (S.ge && !S.q['L' + i + '-start']) S.q['L' + i + '-start'] = true; }
-const reached = id => id === 1 || !!S.done[id - 1];
+const reached = id => id === 1 || !!S.done[id - 1] || !!(S.codes || {})[id];
 const unlocked = id => S.teacher || (reached(id) && (!entryBrief(id) || briefed(id)));
 const waiting = id => !S.teacher && entryBrief(id) && reached(id) && !briefed(id);
 const PHASES = [['warm','bolt','Aufwärmen','Du startest'],['brief','ear','Briefing','Lehrkraft erklärt'],['mission','sword','Mission','Du arbeitest'],['stage','mic','Bühne','Vortragen'],['gate','gate','Tor','Rückblick']];
@@ -5757,7 +5757,7 @@ function openLevel(id) {
   else {
     const l = L.find(x => x.id === +id);
     if (waiting(l.id)) { $('pWin').innerHTML = briefHTML(l); show('mWin'); return; }
-    if (!unlocked(l.id)) { toast('Gesperrt! Schaffe zuerst Level ' + (l.id - 1) + '.'); return; }
+    if (!unlocked(l.id)) { $('pWin').innerHTML = '<h2>Level ' + l.id + ' ist noch gesperrt</h2><p>Normalerweise schaffst du zuerst Level ' + (l.id - 1) + '. Wenn deine Klasse schon weiter ist, gib das <b>Codewort von Level ' + l.id + '</b> ein. Deine Lehrkraft sagt es dir.</p><div class="row" style="justify-content:center"><input type="text" id="lcode" autocomplete="off" autocapitalize="characters" style="max-width:220px" aria-label="Codewort"><button class="btn" data-lcode="' + l.id + '">Level öffnen</button></div><div class="row" style="justify-content:center"><button class="btn sec" data-close="mWin">Zurück</button></div>'; show('mWin'); return; }
     openId = l.id; $('pLevel').innerHTML = levelHTML(l); $('pLevel').classList.toggle('wide', !!$('pLevel').querySelector('.split'));
     if ($('reimGame')) reimGame();
     if (l.id === 9) quiz();
